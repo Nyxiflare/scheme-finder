@@ -49,7 +49,7 @@ def assess_all(profile, schemes, today=None, country=None):
         conf = S.info_confidence(sc, today, country)
         deadlines = [S.deadline_status(d, today, sc.get("permanent", False)) for d in sc.get("deadlines") or []]
         if not deadlines:
-            deadlines = [S.deadline_status({"kind": "application"}, today, sc.get("permanent", False))]
+            deadlines = [S.deadline_status({"kind": None}, today, sc.get("permanent", False))]
         app = (sc.get("application") or {}).get("url")
         link = S.classify_url(app, country) if app else None
         docs = _docs_for(sc, profile)
@@ -89,6 +89,15 @@ def assess_all(profile, schemes, today=None, country=None):
         if link and link["kind"] not in SAFE_KINDS:
             score -= 10
             why.append("application link is not verified official (-10)")
+        elif not link:
+            score -= 10
+            why.append("no official application link found (-10)")
+        if conf["level"] == "LOW":
+            score -= 15
+            why.append("thin or unofficial information (-15)")
+        if a.get("source_conflict"):
+            score -= 5
+            why.append("official sources disagree (-5)")
         out.append({"scheme": sc, "assessment": a, "confidence": conf, "deadlines": deadlines,
                     "link": link, "documents": docs, "score": score, "rank_reasons": why})
     out.sort(key=lambda x: (-x["score"], x["scheme"].get("name", "")))
@@ -96,19 +105,21 @@ def assess_all(profile, schemes, today=None, country=None):
 
 
 SENSITIVE_FIELDS = {"disability", "disability_percent", "category", "minority", "gender", "marital_status",
-                    "pregnant_or_lactating", "religion", "caste"}
+                    "pregnant_or_lactating", "religion", "caste", "caste_category", "social_category",
+                    "obc_subcategory", "caste_subcategory", "community", "tribe"}
 
 
-def why_relevant(r):
+def why_relevant(r, lang="en"):
     sc = r["scheme"]
     if sc.get("why_relevant"):
         return sc["why_relevant"]
-    met = [row["label"] for row in r["assessment"]["breakdown"] if row["result"] == R.MATCH and not row.get("exclusion")]
+    met = [row["label"] for row in r["assessment"]["breakdown"] if row["result"] == R.MATCH and not row.get("exclusion")
+           and row.get("group_result", R.MATCH) == R.MATCH]
     bits = []
     if met:
-        bits.append("you meet: " + ", ".join(met))
+        bits.append(t("you_meet", lang) + ": " + ", ".join(met))
     if "matches what you asked for (+10)" in r["rank_reasons"]:
-        bits.append("it is in a category you asked about")
+        bits.append(t("asked_category", lang))
     if not bits:
         bits.append("found while researching your situation; none of its rules are confirmed for you yet")
     text = "; ".join(bits)
@@ -117,14 +128,16 @@ def why_relevant(r):
 
 def question_leverage(results):
     """Questions ranked by how many still-open schemes they would settle."""
-    c, text = Counter(), {}
+    c, text, sens = Counter(), {}, set(SENSITIVE_FIELDS)
     for r in results:
         if r["assessment"]["status"] in (R.NEEDS_MORE_INFORMATION,):
             for q in r["assessment"]["questions"]:
                 c[q["field"]] += 1
                 text.setdefault(q["field"], q["question"])
-    return [{"field": f, "question": text[f], "schemes": n, "sensitive": f in SENSITIVE_FIELDS}
-            for f, n in sorted(c.items(), key=lambda kv: (kv[0] in SENSITIVE_FIELDS, -kv[1]))]
+                if q.get("sensitive"):
+                    sens.add(q["field"])
+    return [{"field": f, "question": text[f], "schemes": n, "sensitive": f in sens}
+            for f, n in sorted(c.items(), key=lambda kv: (kv[0] in sens, -kv[1]))]
 
 
 def document_leverage(results):
@@ -151,7 +164,7 @@ def _link_line(url, link, lang):
 def render_scheme(r, lang="en"):
     sc, a, conf = r["scheme"], r["assessment"], r["confidence"]
     juris = sc.get("jurisdiction") or {}
-    gov = GOV_LABEL.get(juris.get("level"), juris.get("level") or "?")
+    gov = _gov(juris.get("level"), lang)
     if juris.get("state"):
         gov += f" ({juris['state']})"
     ben = sc.get("benefit") or {}
@@ -159,7 +172,7 @@ def render_scheme(r, lang="en"):
     lines.append(f"- **{t('government', lang)}:** {gov}")
     lines.append(f"- **{t('department', lang)}:** {sc.get('department') or t('not_found', lang)}")
     if ben:
-        btxt = ben.get("summary") or ben.get("amount_text") or t("not_found", lang)
+        btxt = " (".join(x for x in (ben.get("amount_text"), ben.get("summary")) if x) + (")" if ben.get("amount_text") and ben.get("summary") else "") or t("not_found", lang)
         kind = ben.get("type")
         lines.append(f"- **{t('benefit', lang)}:** {btxt}" + (f" ({kind}, {ben['frequency']})" if kind and ben.get("frequency") else (f" ({kind})" if kind else "")) +
                      ("" if ben.get("source_url") else f" [{t('not_found', lang)}]"))
@@ -167,29 +180,39 @@ def render_scheme(r, lang="en"):
         lines.append(f"- **{t('benefit', lang)}:** {t('not_found', lang)}")
     lines.append(f"- **{t('status', lang)}:** `{a['status']}`: {t(a['status'], lang)}")
     lines.append(f"- **{t('assessment', lang)}:**")
+    last_group = None
     for row in a["breakdown"]:
         if row.get("exclusion"):
             mark = {"MATCH": "❌", "NO_MATCH": "✅", "UNKNOWN": "❔"}[row["result"]]
             word = {"MATCH": t("excl_yes", lang), "NO_MATCH": t("excl_no", lang), "UNKNOWN": t("UNKNOWN", lang)}[row["result"]]
             lines.append(f"  - {mark} {row['label']}: {word}")
             continue
+        if row.get("group"):
+            if row["group"] != last_group:
+                gm = {"MATCH": "✅", "NO_MATCH": "❌", "UNKNOWN": "❔"}[row["group_result"]]
+                lines.append(f"  - {gm} {t('one_of', lang)}:")
+                last_group = row["group"]
+            mark = {"MATCH": "✅", "NO_MATCH": "✖", "UNKNOWN": "❔"}[row["result"]]
+            lines.append(f"    - {mark} {row['label']}: {t(row['result'], lang)}")
+            continue
+        last_group = None
         mark = {"MATCH": "✅", "NO_MATCH": "❌", "UNKNOWN": "❔"}[row["result"]]
-        extra = " (condition to meet)" if row["conditional"] and row["result"] == "UNKNOWN" else ""
+        extra = f" ({t('condition_to_meet', lang)})" if row["conditional"] and row["result"] == "UNKNOWN" else ""
         lines.append(f"  - {mark} {row['label']}: {t(row['result'], lang)}{extra}")
     if not a["breakdown"]:
         lines.append(f"  - {t('not_found', lang)}")
     for n in a["notes"]:
         lines.append(f"  - ⚠️ {n}")
     if a["questions"]:
-        lines.append("  - To settle it: " + " / ".join(q["question"] for q in a["questions"]))
+        lines.append(f"  - {t('to_settle', lang)}: " + " / ".join(q["question"] for q in a["questions"]))
     if a["conditions_to_meet"]:
-        lines.append("  - Conditions to meet: " + "; ".join(a["conditions_to_meet"]))
-    lines.append(f"- **{t('why', lang)}:** " + why_relevant(r))
-    lines.append(f"- **Ranking:** score {r['score']} = " + "; ".join(r["rank_reasons"]))
+        lines.append(f"  - {t('conditions_to_meet', lang)}: " + "; ".join(a["conditions_to_meet"]))
+    lines.append(f"- **{t('why', lang)}:** " + why_relevant(r, lang))
+    lines.append(f"- **{t('ranking', lang)}:** score {r['score']} = " + "; ".join(r["rank_reasons"]))
     lines.append(f"- **{t('documents', lang)}:**")
     for d in r["documents"]:
         box = "[x]" if d["held"] else "[ ]"
-        tag = ("mandatory" if d["mandatory"] else "optional") + ("" if d["applies"] == "yes" else f", only if {d['condition_text'] or 'a condition applies'}")
+        tag = (t("mandatory", lang) if d["mandatory"] else t("optional", lang)) + ("" if d["applies"] == "yes" else f", {t('only_if', lang)}: {d['condition_text'] or '…'}")
         ver = "" if d["verified"] else f", {t('not_found', lang).lower()}"
         lines.append(f"  - {box} {d['name']} ({tag}{ver})")
     if not r["documents"]:
@@ -206,8 +229,13 @@ def render_scheme(r, lang="en"):
     checked = sorted({s["checked"] for s in conf["sources"].values() if s and s.get("checked")})
     lines.append(f"- **{t('verified', lang)}:** " + (checked[-1] if checked else t("not_found", lang)))
     lines.append(f"- **{t('confidence', lang)}:** {conf['level']}" + (f" ({'; '.join(conf['why'])})" if conf["why"] else ""))
-    lim = list(sc.get("limitations") or []) + list(sc.get("unresolved") or [])
+    for mx in sc.get("mutually_exclusive_with") or []:
+        lines.append(f"- ⚠️ **{t('not_with', lang)}:** {mx.get('scheme', mx) if isinstance(mx, dict) else mx}"
+                     + (f" ({mx['note']})" if isinstance(mx, dict) and mx.get("note") else ""))
+    lim = list(sc.get("limitations") or [])
     lines.append(f"- **{t('limitations', lang)}:** " + ("; ".join(lim) if lim else "none recorded"))
+    if sc.get("unresolved"):
+        lines.append(f"- **{t('unresolved', lang)}:** " + "; ".join(sc["unresolved"]))
     return "\n".join(lines)
 
 
@@ -217,7 +245,7 @@ def render_report(profile, results, lang="en", situation=None, max_schemes=None)
     if max_schemes:
         main = main[:max_schemes]
     L = [f"# {t('title', lang)}", "", f"> {t('disclaimer', lang)}", "", f"## {t('situation', lang)}", ""]
-    L.append(situation or _situation(profile))
+    L.append(situation or _situation(profile, lang))
     L += ["", f"## {t('schemes', lang)}", ""]
     for r in main:
         L += [render_scheme(r, lang), ""]
@@ -235,34 +263,54 @@ def render_report(profile, results, lang="en", situation=None, max_schemes=None)
         L.append(f"{step}. {t('questions', lang)}:")
         step += 1
         for q in ql[:5]:
-            L.append(f"   - {q['question']} (settles {q['schemes']}" + ("; optional, sensitive" if q["sensitive"] else "") + ")")
+            L.append(f"   - {q['question']} ({t('settles', lang)}: {q['schemes']}" + (f"; {t('optional', lang)}" if q["sensitive"] else "") + ")")
     if dl:
         L.append(f"{step}. {t('doc_leverage', lang)}:")
         step += 1
         for d in dl[:5]:
-            L.append(f"   - {d['document']} (needed by {d['schemes']})")
-    L.append(f"{step}. Apply only through the official link for each scheme. Never pay an agent, and never share an OTP.")
+            L.append(f"   - {d['document']} ({t('needed_by', lang)}: {d['schemes']})")
+    clashes = []
+    for r in main:
+        for mx in r["scheme"].get("mutually_exclusive_with") or []:
+            other = mx.get("scheme") if isinstance(mx, dict) else mx
+            pair = tuple(sorted([r["scheme"]["name"], other]))
+            if pair not in clashes:
+                clashes.append(pair)
+    if clashes:
+        L.append(f"{step}. {t('choose_between', lang)}: " + "; ".join(f"{a} / {b}" for a, b in clashes))
+        step += 1
+    L.append(f"{step}. {t('apply_warning', lang)}")
     if out_:
         L += ["", f"## {t('ineligible', lang)}", ""]
         for r in out_:
             why = "; ".join(r["assessment"]["disqualifiers"]) or "see breakdown"
             L.append(f"- {r['scheme']['name']}: {why}")
-    alts = [a for r in results for a in (r["scheme"].get("alternatives") or [])]
-    if alts or out_:
+    shown = {r["scheme"].get("name", "").lower() for r in main}
+    alt_lines = []
+    for r in out_ + main:
+        alts = [a for a in (r["scheme"].get("alternatives") or []) if a.lower() not in shown]
+        if alts:
+            alt_lines.append(f"- {t('instead_of', lang)} {r['scheme']['name']}: " + "; ".join(alts))
+    if alt_lines or out_:
         L += ["", f"## {t('alternatives', lang)}", ""]
-        for a in dict.fromkeys(alts):
-            L.append(f"- {a}")
-        if not alts:
-            L.append("- Not researched yet: ask the skill to look for alternatives to the schemes above.")
+        L += alt_lines or ["- Not researched yet: ask the skill to look for alternatives to the schemes above."]
     return "\n".join(L) + "\n"
 
 
-SITUATION_FIELDS = [("state", "State"), ("area", "Area"), ("age", "Age"), ("education_level", "Education"),
-                    ("occupation", "Occupation"), ("employment_status", "Work"), ("income_annual", "Family income / year"),
-                    ("farmer", "Farmer"), ("business_owner", "Runs a business"), ("helper_mode", "Applying on behalf of someone")]
+SITUATION_FIELDS = [("state", "f_state"), ("area", "f_area"), ("age", "f_age"), ("education_level", "f_education"),
+                    ("occupation", "f_occupation"), ("employment_status", "f_work"), ("income_annual", "f_income"),
+                    ("farmer", "f_farmer"), ("business_owner", "f_business"), ("domicile_state", "f_domicile"),
+                    ("institution_type", "f_institution"), ("marks_percent", "f_marks")]
+CODE_WORDS = {"ug": "UG (degree)", "pg": "PG (postgraduate)", "class_9_10": "Class 9–10", "class_11_12": "Class 11–12 / PUC",
+              "diploma": "Diploma", "phd": "PhD", "rural": "rural", "urban": "urban"}
 
 
-def _fmt(v):
+def _gov(level, lang):
+    return {"central": t("central", lang), "state": t("state_lbl", lang), "local": t("local", lang),
+            "district": t("local", lang)}.get(level, level or "?")
+
+
+def _fmt(v, lang="en"):
     if isinstance(v, dict) and "range" in v:
         lo, hi = v["range"]
         if lo is None:
@@ -271,13 +319,15 @@ def _fmt(v):
             return f"{lo:,} or more"
         return f"{lo:,}–{hi:,}"
     if isinstance(v, bool):
-        return "yes" if v else "no"
-    return str(v)
+        return t("yes", lang) if v else t("no", lang)
+    return CODE_WORDS.get(str(v).lower(), str(v))
 
 
-def _situation(profile):
-    parts = [f"- {label}: {_fmt(profile[k])}" for k, label in SITUATION_FIELDS if profile.get(k) not in (None, "", "unknown")]
-    return "\n".join(parts) or "- Not much known yet."
+def _situation(profile, lang="en"):
+    parts = [f"- {t(key, lang)}: {_fmt(profile[k], lang)}" for k, key in SITUATION_FIELDS if profile.get(k) not in (None, "", "unknown")]
+    if profile.get("helper_mode"):
+        parts.append(f"- {t('helper_note', lang)}")
+    return "\n".join(parts) or "- …"
 
 
 def render_compare(results, lang="en"):
@@ -288,15 +338,20 @@ def render_compare(results, lang="en"):
         juris = sc.get("jurisdiction") or {}
         portal = "verified" if r["link"] and r["link"]["kind"] in SAFE_KINDS else "not verified"
         L.append("| " + " | ".join([
-            sc.get("name", ""), GOV_LABEL.get(juris.get("level"), "?"), r["assessment"]["status"],
+            sc.get("name", ""), _gov(juris.get("level"), lang), r["assessment"]["status"],
             (ben.get("amount_text") or ben.get("summary") or "not verified").replace("|", "/"),
-            ben.get("type") or "?", ben.get("frequency") or "?",
+            ben.get("type") or "not verified", ben.get("frequency") or "not verified",
             "; ".join(d["state"] for d in r["deadlines"]),
             str(sum(1 for d in r["documents"] if d["mandatory"] and d["applies"] == "yes")),
             portal, r["confidence"]["level"]]) + " |")
     L.append("")
     L.append("Monetary and non-monetary benefits are shown as published; in-kind benefits are never converted to an invented cash value.")
     return "\n".join(L) + "\n"
+
+
+def _dmy(iso):
+    y, m, d = iso.split("-")
+    return f"{d}-{m}-{y}"
 
 
 def render_handoff(profile, results, lang="en"):
@@ -309,14 +364,24 @@ def render_handoff(profile, results, lang="en"):
         sc = r["scheme"]
         app = (sc.get("application") or {}).get("url")
         L.append(f"## {sc.get('name')}")
-        L.append(f"- {t('status', lang)}: {t(a['status'], lang)}")
+        L.append(f"- {t('status', lang)}: `{a['status']}`: {t(a['status'], lang)}")
         need = [d["name"] for d in r["documents"] if d["mandatory"] and d["applies"] == "yes" and not d["held"]]
         if need:
             L.append(f"- {t('documents', lang)}: " + ", ".join(need))
-        L.append(f"- {t('deadline', lang)}: " + " ".join(d["text"] for d in r["deadlines"]))
+        dates = [d for d in sc.get("deadlines") or [] if d.get("date") and d.get("source_url") and d.get("verified_on")]
+        if dates:
+            L.append(f"- {t('deadline', lang)}: " + "; ".join(f"{d.get('kind', 'application').replace('_', ' ')} {_dmy(d['date'])}" for d in dates))
+        else:
+            L.append(f"- {t('deadline', lang)}: {t('not_found', lang)}")
+        if a["questions"]:
+            L.append(f"- {t('to_settle', lang)}: " + " / ".join(q["question"] for q in a["questions"]))
+        if a["conditions_to_meet"]:
+            L.append(f"- {t('conditions_to_meet', lang)}: " + "; ".join(a["conditions_to_meet"]))
+        for mx in sc.get("mutually_exclusive_with") or []:
+            L.append(f"- ⚠️ {t('not_with', lang)}: {mx.get('scheme', mx) if isinstance(mx, dict) else mx}")
         L.append(f"- {t('apply_link', lang)}: {_link_line(app, r['link'], lang)}")
         L.append("")
-    L.append("Never share OTPs, PINs or passwords. Never pay an agent to be 'selected'. Fraud helpline (India): 1930, https://cybercrime.gov.in")
+    L.append(t("handoff_footer", lang))
     return "\n".join(L) + "\n"
 
 
@@ -325,14 +390,14 @@ def render_checklist(r, lang="en"):
     L = [f"# {t('documents', lang)}: {sc.get('name')}", ""]
     for d in r["documents"]:
         box = "[x]" if d["held"] else "[ ]"
-        L.append(f"- {box} **{d['name']}** ({'mandatory' if d['mandatory'] else 'optional'}"
-                 + ("" if d["applies"] == "yes" else f"; only if {d['condition_text'] or 'a condition applies'}") + ")")
-        for label, key in (("Why", "why"), ("Issued by", "issuer"), ("How to get it", "how"), ("Official link", "url")):
+        L.append(f"- {box} **{d['name']}** ({t('mandatory', lang) if d['mandatory'] else t('optional', lang)}"
+                 + ("" if d["applies"] == "yes" else f"; {t('only_if', lang)}: {d['condition_text'] or '…'}") + ")")
+        for label, key in (("Why", "why"), (t("issued_by", lang), "issuer"), (t("how_get", lang), "how"), (t("link", lang), "url")):
             if d.get(key):
                 L.append(f"  - {label}: {d[key]}")
         if d["alternatives"]:
-            L.append("  - Accepted alternatives: " + ", ".join(d["alternatives"]))
-        L.append("  - Verification: " + ("from the official scheme source" if d["verified"] else "unverified: confirm on the official portal"))
+            L.append(f"  - {t('alternatives_ok', lang)}: " + ", ".join(d["alternatives"]))
+        L.append(f"  - {t('verification', lang)}: " + (t("verif_official", lang) if d["verified"] else t("verif_unverified", lang)))
     if not r["documents"]:
         L.append("No document list could be verified for this scheme. Check the official portal before collecting anything.")
     return "\n".join(L) + "\n"

@@ -208,6 +208,7 @@ def _leaf_row(node, out):
         "label": node.get("label") or f"{node['field']} {node['op']} {node.get('value', '')}".strip(),
         "result": out,
         "conditional": bool(node.get("conditional")),
+        "sensitive": bool(node.get("sensitive")),
         "ask": node.get("ask") or FIELD_QUESTIONS.get(node["field"]),
         "source": node.get("source"),
     }
@@ -238,13 +239,22 @@ def _eval(node, profile, trail):
             return UNKNOWN, [u for p in parts if p[0] == UNKNOWN for u in p[1]], []
         return MATCH, [], []
     if "any" in node:
+        start = len(trail)
         parts = [_eval(k, profile, trail) for k in node["any"]]
         res = [p[0] for p in parts]
-        if MATCH in res:
+        out = MATCH if MATCH in res else (UNKNOWN if UNKNOWN in res else NO_MATCH)
+        gid = f"g{start}-{len(trail)}"
+        for row in trail[start:]:
+            if "group" not in row:
+                row["group"], row["group_result"] = gid, out
+        if out == MATCH:
             return MATCH, [], []
-        if UNKNOWN in res:
+        if out == UNKNOWN:
             return UNKNOWN, [u for p in parts if p[0] == UNKNOWN for u in p[1]], []
-        return NO_MATCH, [], [f for p in parts for f in p[2]]
+        labels = [f["label"] for p in parts for f in p[2]]
+        combined = dict(parts[0][2][0]) if parts and parts[0][2] else {"field": "?", "conditional": False, "ask": None, "source": None}
+        combined.update(label="None of these applies: " + " / ".join(labels), result=NO_MATCH)
+        return NO_MATCH, [], [combined]
     if "not" in node:
         r, unk, _ = _eval(node["not"], profile, trail)
         if r == MATCH:
@@ -265,6 +275,12 @@ def _eval(node, profile, trail):
             return t, tu, tf
         return (MATCH, [], []) if t == MATCH else (UNKNOWN, cu + tu, [])
     out = eval_leaf(node, profile)
+    if out == NO_MATCH and node.get("conditional"):
+        out = UNKNOWN  # something the person can still do (open an account, get an OTR number): not a disqualifier
+        row = _leaf_row(node, out)
+        row["not_yet"] = True
+        trail.append(row)
+        return out, [row], []
     row = _leaf_row(node, out)
     trail.append(row)
     return out, ([row] if out == UNKNOWN else []), ([row] if out == NO_MATCH else [])
@@ -287,7 +303,68 @@ def _confirmed(scheme, profile):
     return bool(conf and conf.get("by") in CONFIRMATION_SOURCES and conf.get("date"))
 
 
+def _mentions(node, fields):
+    if "field" in node:
+        return node["field"] in fields
+    kids = list(node.get("all", [])) + list(node.get("any", []))
+    kids += [node[k] for k in ("not", "if", "then") if k in node]
+    return any(_mentions(k, fields) for k in kids)
+
+
+def with_residence_rule(scheme):
+    """State/district schemes get an implicit residence criterion unless the rules already test it."""
+    juris = scheme.get("jurisdiction") or {}
+    state = juris.get("state")
+    rule = scheme.get("eligibility")
+    if juris.get("level") not in ("state", "district", "local") or not state or not rule:
+        return rule
+    if _mentions(rule, {"state", "domicile_state"}):
+        return rule
+    leaf = {"field": "state", "op": "eq", "value": state,
+            "label": f"Lives in {state} (this is a {state} scheme; domicile rules may also apply)",
+            "ask": FIELD_QUESTIONS["state"]}
+    return {"all": [leaf, rule]}
+
+
+CONSERVATIVE = [LIKELY_INELIGIBLE, NEEDS_MORE_INFORMATION, ELIGIBILITY_UNVERIFIED, CONDITIONALLY_ELIGIBLE, LIKELY_ELIGIBLE]
+
+
 def assess(scheme, profile, authoritative_eligibility_source=True):
+    """Assess a scheme, including any conflicting official rule versions.
+
+    scheme["conflicting_rules"] = [{"source": url, "note": "...", "eligibility": tree, "exclusions": [...]}]
+    When official versions disagree on the outcome, the result is NEEDS_MORE_INFORMATION (or
+    LIKELY_INELIGIBLE if every version says so) and the disagreement is reported.
+    """
+    base = _assess_one(dict(scheme, eligibility=with_residence_rule(scheme)), profile, authoritative_eligibility_source)
+    alts = scheme.get("conflicting_rules") or []
+    if not alts or base["status"] == OFFICIALLY_CONFIRMED:
+        return base
+    outcomes = [(base["status"], "main rules")]
+    for c in alts:
+        variant = dict(scheme, eligibility=c.get("eligibility", scheme.get("eligibility")),
+                       exclusions=c.get("exclusions", scheme.get("exclusions")))
+        variant["eligibility"] = with_residence_rule(variant)
+        a = _assess_one(variant, profile, authoritative_eligibility_source)
+        outcomes.append((a["status"], c.get("note") or c.get("source") or "another official source"))
+        for q in a["questions"]:
+            if q["field"] not in {x["field"] for x in base["questions"]}:
+                base["questions"].append(q)
+    statuses = {s for s, _ in outcomes}
+    if len(statuses) > 1:
+        base["notes"].append("Official sources disagree: " + "; ".join(f"{n} → {s}" for s, n in outcomes)
+                             + ". Ask the office which rule applies before relying on this.")
+        if statuses == {LIKELY_INELIGIBLE}:
+            base["status"] = LIKELY_INELIGIBLE
+        elif ELIGIBILITY_UNVERIFIED in statuses and len(statuses - {ELIGIBILITY_UNVERIFIED}) == 0:
+            base["status"] = ELIGIBILITY_UNVERIFIED
+        else:
+            base["status"] = NEEDS_MORE_INFORMATION
+        base["source_conflict"] = True
+    return base
+
+
+def _assess_one(scheme, profile, authoritative_eligibility_source=True):
     """Assess one scheme. `authoritative_eligibility_source` comes from sf_sources.
 
     Returns a dict with status, the per-criterion breakdown, questions and disqualifiers.
@@ -341,7 +418,8 @@ def assess(scheme, profile, authoritative_eligibility_source=True):
     for r in unknown_rows:
         if not r["conditional"] and r["field"] not in seen:
             seen.add(r["field"])
-            questions.append({"field": r["field"], "question": r["ask"] or f"What is the {r['field']}?"})
+            questions.append({"field": r["field"], "question": r["ask"] or f"What is the {r['field']}?",
+                              "sensitive": bool(r.get("sensitive"))})
     disqualifiers = [r["label"] for r in failing] if (excluded or result == NO_MATCH) else []
     return {
         "id": scheme.get("id"),

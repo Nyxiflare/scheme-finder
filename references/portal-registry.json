@@ -2,44 +2,404 @@
   "about": "Starting points for research, not a scheme database. Each host answered HTTP 200 when checked on 2026-11-27. 'purpose' describes what the portal is commonly used for: open it and confirm before relying on it. Hosts ending in .gov.in or .nic.in are recognised as official without being listed; entries here mostly help the agent know where to start. Non-government domains are listed ONLY when they are official (for example jansamarth.in).",
   "checked": "2026-11-27",
   "portals": [
-    {"host": "www.myscheme.gov.in", "name": "myScheme (National e-Governance Division)", "jurisdiction": "central", "purpose": "Government scheme discovery and eligibility checker, central and state. Good for discovery; confirm details on the department's own page.", "level": 5, "categories": ["all"]},
-    {"host": "www.india.gov.in", "name": "National Portal of India", "jurisdiction": "central", "purpose": "Directory of government services and departments.", "level": 5, "categories": ["all"]},
-    {"host": "web.umang.gov.in", "name": "UMANG", "jurisdiction": "central", "purpose": "Single app/web access to many central and state services.", "level": 5, "categories": ["all"]},
-    {"host": "www.digilocker.gov.in", "name": "DigiLocker", "jurisdiction": "central", "purpose": "Digital copies of issued documents (marksheets, certificates) that many portals accept.", "level": 1, "categories": ["documents"]},
-    {"host": "scholarships.gov.in", "name": "National Scholarship Portal (NSP)", "jurisdiction": "central", "purpose": "Applications for many central and some state scholarships.", "level": 1, "categories": ["scholarships_education", "student_financial_assistance"]},
-    {"host": "pmkisan.gov.in", "name": "PM-KISAN portal", "jurisdiction": "central", "purpose": "Farmer income support registration and status.", "level": 1, "categories": ["farmer_assistance", "agriculture"]},
-    {"host": "pmfby.gov.in", "name": "Pradhan Mantri Fasal Bima Yojana portal", "jurisdiction": "central", "purpose": "Crop insurance enrolment and claims information.", "level": 1, "categories": ["agriculture", "government_insurance"]},
-    {"host": "pmay-urban.gov.in", "name": "PMAY-Urban portal", "jurisdiction": "central", "purpose": "Urban housing scheme information and applications.", "level": 1, "categories": ["housing"]},
-    {"host": "beneficiary.nha.gov.in", "name": "Ayushman Bharat beneficiary portal (NHA)", "jurisdiction": "central", "purpose": "Check eligibility and get the Ayushman card for government health cover.", "level": 1, "categories": ["healthcare", "government_insurance"]},
-    {"host": "udyamregistration.gov.in", "name": "Udyam Registration", "jurisdiction": "central", "purpose": "Free official MSME registration, often needed for business schemes.", "level": 1, "categories": ["business_subsidies", "entrepreneurship"]},
-    {"host": "www.startupindia.gov.in", "name": "Startup India", "jurisdiction": "central", "purpose": "Startup recognition and startup support programmes.", "level": 2, "categories": ["startup_support", "entrepreneurship"]},
-    {"host": "www.jansamarth.in", "name": "JanSamarth", "jurisdiction": "central", "purpose": "Official portal for credit-linked government schemes (education, agri, business, livelihood loans). Not a .gov.in domain, but government-run.", "level": 1, "categories": ["financial_inclusion", "business_subsidies", "student_financial_assistance"]},
-    {"host": "www.apprenticeshipindia.gov.in", "name": "Apprenticeship India", "jurisdiction": "central", "purpose": "Apprenticeship registration and openings.", "level": 1, "categories": ["employment", "skill_development"]},
-    {"host": "www.skillindiadigital.gov.in", "name": "Skill India Digital", "jurisdiction": "central", "purpose": "Skill training courses and programmes.", "level": 1, "categories": ["skill_development"]},
-    {"host": "ncs.gov.in", "name": "National Career Service", "jurisdiction": "central", "purpose": "Job search, career counselling and employment programmes.", "level": 1, "categories": ["employment"]},
-    {"host": "pmvishwakarma.gov.in", "name": "PM Vishwakarma", "jurisdiction": "central", "purpose": "Support for traditional artisans and craftspeople.", "level": 1, "categories": ["self_employment", "skill_development"]},
-    {"host": "swavlambancard.gov.in", "name": "UDID / Swavlamban Card", "jurisdiction": "central", "purpose": "Unique Disability ID and disability certificate applications.", "level": 1, "categories": ["disability_assistance", "documents"]},
-    {"host": "eshram.gov.in", "name": "e-Shram", "jurisdiction": "central", "purpose": "Registration for unorganised-sector workers.", "level": 1, "categories": ["social_welfare", "employment"]},
-    {"host": "pmmvy.wcd.gov.in", "name": "PMMVY portal", "jurisdiction": "central", "purpose": "Maternity benefit programme information and applications.", "level": 1, "categories": ["maternity_assistance", "women"]},
-    {"host": "cybercrime.gov.in", "name": "National Cyber Crime Reporting Portal", "jurisdiction": "central", "purpose": "Report online fraud (helpline 1930).", "level": 2, "categories": ["fraud"]},
-    {"host": "sancharsaathi.gov.in", "name": "Sanchar Saathi", "jurisdiction": "central", "purpose": "Report suspected fraud calls and messages; check mobile connections in your name.", "level": 2, "categories": ["fraud"]},
-    {"host": "ssp.karnataka.gov.in", "name": "Karnataka State Scholarship Portal (SSP)", "jurisdiction": "state", "state": "Karnataka", "purpose": "Karnataka scholarship applications.", "level": 1, "categories": ["scholarships_education"]},
-    {"host": "sevasindhu.karnataka.gov.in", "name": "Seva Sindhu (Karnataka)", "jurisdiction": "state", "state": "Karnataka", "purpose": "Karnataka citizen services, including many certificates and scheme applications.", "level": 1, "categories": ["all", "documents"]},
-    {"host": "www.tnesevai.tn.gov.in", "name": "TN e-Sevai", "jurisdiction": "state", "state": "Tamil Nadu", "purpose": "Tamil Nadu citizen services and certificates.", "level": 1, "categories": ["all", "documents"]},
-    {"host": "umis.tn.gov.in", "name": "UMIS (Tamil Nadu)", "jurisdiction": "state", "state": "Tamil Nadu", "purpose": "Tamil Nadu higher-education student information system used for some scholarships.", "level": 1, "categories": ["scholarships_education"]},
-    {"host": "edistrict.kerala.gov.in", "name": "Kerala e-District", "jurisdiction": "state", "state": "Kerala", "purpose": "Kerala certificates (income, community, nativity and more).", "level": 1, "categories": ["documents"]},
-    {"host": "jnanabhumi.ap.gov.in", "name": "Jnanabhumi (Andhra Pradesh)", "jurisdiction": "state", "state": "Andhra Pradesh", "purpose": "Andhra Pradesh scholarship and fee reimbursement portal.", "level": 1, "categories": ["scholarships_education"]},
-    {"host": "telanganaepass.cgg.gov.in", "name": "Telangana ePASS", "jurisdiction": "state", "state": "Telangana", "purpose": "Telangana scholarships and fee reimbursement.", "level": 1, "categories": ["scholarships_education"]},
-    {"host": "ts.meeseva.telangana.gov.in", "name": "MeeSeva (Telangana)", "jurisdiction": "state", "state": "Telangana", "purpose": "Telangana citizen services and certificates.", "level": 1, "categories": ["documents"]},
-    {"host": "mahadbt.maharashtra.gov.in", "name": "MahaDBT", "jurisdiction": "state", "state": "Maharashtra", "purpose": "Maharashtra direct-benefit schemes, including scholarships and farmer schemes.", "level": 1, "categories": ["scholarships_education", "farmer_assistance"]},
-    {"host": "aaplesarkar.mahaonline.gov.in", "name": "Aaple Sarkar (Maharashtra)", "jurisdiction": "state", "state": "Maharashtra", "purpose": "Maharashtra citizen services and certificates.", "level": 1, "categories": ["documents"]},
-    {"host": "edistrict.delhigovt.nic.in", "name": "Delhi e-District", "jurisdiction": "state", "state": "Delhi", "purpose": "Delhi certificates and some welfare applications.", "level": 1, "categories": ["documents", "social_welfare"]}
+    {
+      "host": "www.myscheme.gov.in",
+      "name": "myScheme (National e-Governance Division)",
+      "jurisdiction": "central",
+      "purpose": "Government scheme discovery and eligibility checker, central and state. Good for discovery; confirm details on the department's own page.",
+      "level": 5,
+      "categories": [
+        "all"
+      ]
+    },
+    {
+      "host": "www.india.gov.in",
+      "name": "National Portal of India",
+      "jurisdiction": "central",
+      "purpose": "Directory of government services and departments.",
+      "level": 5,
+      "categories": [
+        "all"
+      ]
+    },
+    {
+      "host": "web.umang.gov.in",
+      "name": "UMANG",
+      "jurisdiction": "central",
+      "purpose": "Single app/web access to many central and state services.",
+      "level": 5,
+      "categories": [
+        "all"
+      ]
+    },
+    {
+      "host": "www.digilocker.gov.in",
+      "name": "DigiLocker",
+      "jurisdiction": "central",
+      "purpose": "Digital copies of issued documents (marksheets, certificates) that many portals accept.",
+      "level": 1,
+      "categories": [
+        "documents"
+      ]
+    },
+    {
+      "host": "scholarships.gov.in",
+      "name": "National Scholarship Portal (NSP)",
+      "jurisdiction": "central",
+      "purpose": "Applications for many central and some state scholarships.",
+      "level": 1,
+      "categories": [
+        "scholarships_education",
+        "student_financial_assistance"
+      ]
+    },
+    {
+      "host": "pmkisan.gov.in",
+      "name": "PM-KISAN portal",
+      "jurisdiction": "central",
+      "purpose": "Farmer income support registration and status.",
+      "level": 1,
+      "categories": [
+        "farmer_assistance",
+        "agriculture"
+      ]
+    },
+    {
+      "host": "pmfby.gov.in",
+      "name": "Pradhan Mantri Fasal Bima Yojana portal",
+      "jurisdiction": "central",
+      "purpose": "Crop insurance enrolment and claims information.",
+      "level": 1,
+      "categories": [
+        "agriculture",
+        "government_insurance"
+      ]
+    },
+    {
+      "host": "pmay-urban.gov.in",
+      "name": "PMAY-Urban portal",
+      "jurisdiction": "central",
+      "purpose": "Urban housing scheme information and applications.",
+      "level": 1,
+      "categories": [
+        "housing"
+      ]
+    },
+    {
+      "host": "beneficiary.nha.gov.in",
+      "name": "Ayushman Bharat beneficiary portal (NHA)",
+      "jurisdiction": "central",
+      "purpose": "Check eligibility and get the Ayushman card for government health cover.",
+      "level": 1,
+      "categories": [
+        "healthcare",
+        "government_insurance"
+      ]
+    },
+    {
+      "host": "udyamregistration.gov.in",
+      "name": "Udyam Registration",
+      "jurisdiction": "central",
+      "purpose": "Free official MSME registration, often needed for business schemes.",
+      "level": 1,
+      "categories": [
+        "business_subsidies",
+        "entrepreneurship"
+      ]
+    },
+    {
+      "host": "www.startupindia.gov.in",
+      "name": "Startup India",
+      "jurisdiction": "central",
+      "purpose": "Startup recognition and startup support programmes.",
+      "level": 2,
+      "categories": [
+        "startup_support",
+        "entrepreneurship"
+      ]
+    },
+    {
+      "host": "www.jansamarth.in",
+      "name": "JanSamarth",
+      "jurisdiction": "central",
+      "purpose": "Official portal for credit-linked government schemes (education, agri, business, livelihood loans). Not a .gov.in domain, but government-run.",
+      "level": 1,
+      "categories": [
+        "financial_inclusion",
+        "business_subsidies",
+        "student_financial_assistance"
+      ]
+    },
+    {
+      "host": "www.apprenticeshipindia.gov.in",
+      "name": "Apprenticeship India",
+      "jurisdiction": "central",
+      "purpose": "Apprenticeship registration and openings.",
+      "level": 1,
+      "categories": [
+        "employment",
+        "skill_development"
+      ]
+    },
+    {
+      "host": "www.skillindiadigital.gov.in",
+      "name": "Skill India Digital",
+      "jurisdiction": "central",
+      "purpose": "Skill training courses and programmes.",
+      "level": 1,
+      "categories": [
+        "skill_development"
+      ]
+    },
+    {
+      "host": "ncs.gov.in",
+      "name": "National Career Service",
+      "jurisdiction": "central",
+      "purpose": "Job search, career counselling and employment programmes.",
+      "level": 1,
+      "categories": [
+        "employment"
+      ]
+    },
+    {
+      "host": "pmvishwakarma.gov.in",
+      "name": "PM Vishwakarma",
+      "jurisdiction": "central",
+      "purpose": "Support for traditional artisans and craftspeople.",
+      "level": 1,
+      "categories": [
+        "self_employment",
+        "skill_development"
+      ]
+    },
+    {
+      "host": "swavlambancard.gov.in",
+      "name": "UDID / Swavlamban Card",
+      "jurisdiction": "central",
+      "purpose": "Unique Disability ID and disability certificate applications.",
+      "level": 1,
+      "categories": [
+        "disability_assistance",
+        "documents"
+      ]
+    },
+    {
+      "host": "eshram.gov.in",
+      "name": "e-Shram",
+      "jurisdiction": "central",
+      "purpose": "Registration for unorganised-sector workers.",
+      "level": 1,
+      "categories": [
+        "social_welfare",
+        "employment"
+      ]
+    },
+    {
+      "host": "pmmvy.wcd.gov.in",
+      "name": "PMMVY portal",
+      "jurisdiction": "central",
+      "purpose": "Maternity benefit programme information and applications.",
+      "level": 1,
+      "categories": [
+        "maternity_assistance",
+        "women"
+      ]
+    },
+    {
+      "host": "cybercrime.gov.in",
+      "name": "National Cyber Crime Reporting Portal",
+      "jurisdiction": "central",
+      "purpose": "Report online fraud (helpline 1930).",
+      "level": 2,
+      "categories": [
+        "fraud"
+      ]
+    },
+    {
+      "host": "sancharsaathi.gov.in",
+      "name": "Sanchar Saathi",
+      "jurisdiction": "central",
+      "purpose": "Report suspected fraud calls and messages; check mobile connections in your name.",
+      "level": 2,
+      "categories": [
+        "fraud"
+      ]
+    },
+    {
+      "host": "ssp.karnataka.gov.in",
+      "name": "Karnataka State Scholarship Portal (SSP)",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "purpose": "Karnataka scholarship applications.",
+      "level": 1,
+      "categories": [
+        "scholarships_education"
+      ]
+    },
+    {
+      "host": "sevasindhu.karnataka.gov.in",
+      "name": "Seva Sindhu (Karnataka)",
+      "jurisdiction": "state",
+      "state": "Karnataka",
+      "purpose": "Karnataka citizen services, including many certificates and scheme applications.",
+      "level": 1,
+      "categories": [
+        "all",
+        "documents"
+      ]
+    },
+    {
+      "host": "www.tnesevai.tn.gov.in",
+      "name": "TN e-Sevai",
+      "jurisdiction": "state",
+      "state": "Tamil Nadu",
+      "purpose": "Tamil Nadu citizen services and certificates.",
+      "level": 1,
+      "categories": [
+        "all",
+        "documents"
+      ]
+    },
+    {
+      "host": "umis.tn.gov.in",
+      "name": "UMIS (Tamil Nadu)",
+      "jurisdiction": "state",
+      "state": "Tamil Nadu",
+      "purpose": "Tamil Nadu higher-education student information system used for some scholarships.",
+      "level": 1,
+      "categories": [
+        "scholarships_education"
+      ]
+    },
+    {
+      "host": "edistrict.kerala.gov.in",
+      "name": "Kerala e-District",
+      "jurisdiction": "state",
+      "state": "Kerala",
+      "purpose": "Kerala certificates (income, community, nativity and more).",
+      "level": 1,
+      "categories": [
+        "documents"
+      ]
+    },
+    {
+      "host": "jnanabhumi.ap.gov.in",
+      "name": "Jnanabhumi (Andhra Pradesh)",
+      "jurisdiction": "state",
+      "state": "Andhra Pradesh",
+      "purpose": "Andhra Pradesh scholarship and fee reimbursement portal.",
+      "level": 1,
+      "categories": [
+        "scholarships_education"
+      ]
+    },
+    {
+      "host": "telanganaepass.cgg.gov.in",
+      "name": "Telangana ePASS",
+      "jurisdiction": "state",
+      "state": "Telangana",
+      "purpose": "Telangana scholarships and fee reimbursement.",
+      "level": 1,
+      "categories": [
+        "scholarships_education"
+      ]
+    },
+    {
+      "host": "ts.meeseva.telangana.gov.in",
+      "name": "MeeSeva (Telangana)",
+      "jurisdiction": "state",
+      "state": "Telangana",
+      "purpose": "Telangana citizen services and certificates.",
+      "level": 1,
+      "categories": [
+        "documents"
+      ]
+    },
+    {
+      "host": "mahadbt.maharashtra.gov.in",
+      "name": "MahaDBT",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "purpose": "Maharashtra direct-benefit schemes, including scholarships and farmer schemes.",
+      "level": 1,
+      "categories": [
+        "scholarships_education",
+        "farmer_assistance"
+      ]
+    },
+    {
+      "host": "aaplesarkar.mahaonline.gov.in",
+      "name": "Aaple Sarkar (Maharashtra)",
+      "jurisdiction": "state",
+      "state": "Maharashtra",
+      "purpose": "Maharashtra citizen services and certificates.",
+      "level": 1,
+      "categories": [
+        "documents"
+      ]
+    },
+    {
+      "host": "edistrict.delhigovt.nic.in",
+      "name": "Delhi e-District",
+      "jurisdiction": "state",
+      "state": "Delhi",
+      "purpose": "Delhi certificates and some welfare applications.",
+      "level": 1,
+      "categories": [
+        "documents",
+        "social_welfare"
+      ]
+    },
+    {
+      "host": "cra.tn.gov.in",
+      "name": "Commissionerate of Revenue Administration, Tamil Nadu",
+      "jurisdiction": "state",
+      "state": "Tamil Nadu",
+      "purpose": "Tamil Nadu social security pension schemes. On 2026-11-27 the Tamil pages (*_t.php) loaded but some English URLs returned 404.",
+      "level": 2,
+      "categories": [
+        "pensions",
+        "widow_family_assistance"
+      ]
+    },
+    {
+      "host": "nsap.dord.gov.in",
+      "name": "National Social Assistance Programme (Ministry of Rural Development)",
+      "jurisdiction": "central",
+      "purpose": "Central social assistance pensions and family benefit: guidelines and FAQs. Use this when nsap.nic.in doesn't respond.",
+      "level": 2,
+      "categories": [
+        "pensions",
+        "widow_family_assistance",
+        "disability_assistance"
+      ]
+    }
   ],
   "unreachable_on_check": [
-    {"host": "nsap.nic.in", "name": "National Social Assistance Programme (pensions)", "note": "Did not respond from the test machine on 2026-11-27; try again before citing."},
-    {"host": "pmayg.nic.in", "name": "PMAY-Gramin", "note": "Did not respond on 2026-11-27."},
-    {"host": "www.kviconline.gov.in", "name": "KVIC (PMEGP e-portal)", "note": "Did not respond on 2026-11-27."},
-    {"host": "pmsvanidhi.mohua.gov.in", "name": "PM SVANidhi", "note": "Did not respond on 2026-11-27."},
-    {"host": "www.dcescholarship.kerala.gov.in", "name": "Kerala DCE scholarships", "note": "Did not respond on 2026-11-27."}
+    {
+      "host": "nsap.nic.in",
+      "name": "National Social Assistance Programme (pensions)",
+      "note": "Did not respond from the test machine on 2026-11-27; try again before citing. nsap.dord.gov.in answered instead."
+    },
+    {
+      "host": "pmayg.nic.in",
+      "name": "PMAY-Gramin",
+      "note": "Did not respond on 2026-11-27."
+    },
+    {
+      "host": "www.kviconline.gov.in",
+      "name": "KVIC (PMEGP e-portal)",
+      "note": "Did not respond on 2026-11-27."
+    },
+    {
+      "host": "pmsvanidhi.mohua.gov.in",
+      "name": "PM SVANidhi",
+      "note": "Did not respond on 2026-11-27."
+    },
+    {
+      "host": "www.dcescholarship.kerala.gov.in",
+      "name": "Kerala DCE scholarships",
+      "note": "Did not respond on 2026-11-27."
+    }
   ]
 }

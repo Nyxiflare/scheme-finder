@@ -20,10 +20,13 @@ inline to the script and isn't saved.
                 "amount_text": "as published", "frequency": "yearly", "duration": "…",
                 "summary": "plain words", "source_url": "https://…"},
     "sources": [{"url": "https://…", "level": 1, "title": "…", "checked": "YYYY-MM-DD",
+                 "published": "YYYY-MM-DD",   // the page's own "last updated" date, if shown; >365 days old = stale
                  "covers": ["eligibility", "documents", "deadline", "benefit", "application"]}],
     "eligibility": { "all": [ {"field": "income_annual", "op": "lte", "value": 250000,
                                "label": "published wording", "source": "https://…"} ] },
     "exclusions": [ {"field": "income_tax_payer", "op": "is_true", "label": "…"} ],
+    "conflicting_rules": [ {"source": "https://…", "note": "district page, 2021",
+                            "eligibility": { … }, "exclusions": [ … ]} ],   // other official versions
     "documents": [{"name": "Income certificate", "key": "income_certificate", "mandatory": true,
                    "condition": null, "condition_text": null, "why": "…", "issuer": "…",
                    "how": "…", "url": "https://…", "alternatives": ["…"], "source_url": "https://…"}],
@@ -31,8 +34,11 @@ inline to the script and isn't saved.
                    "date": "YYYY-MM-DD", "rolling": false, "source_url": "https://…", "verified_on": "YYYY-MM-DD"}],
     "application": {"url": "https://…", "mode": "online|offline|both", "steps": ["…"], "offline_where": "…"},
     "renewal": "as published",
+    "mutually_exclusive_with": [{"scheme": "Other scheme name", "note": "guideline clause"}],  // can't be held together
     "why_relevant": "optional override",
-    "limitations": ["…"], "unresolved": ["…"], "alternatives": ["Other scheme names (verified)"]
+    "limitations": ["published limits, e.g. 'only for the first two children'"],
+    "unresolved": ["things you couldn't settle, e.g. 'percentile cut-off not published'"],
+    "alternatives": ["Other scheme names (verified)"]
   }]
 }
 ```
@@ -64,6 +70,21 @@ The profile holds ranges and yes/no answers, for example:
 
 `check-profile` rejects identity numbers, bank details, OTPs, passwords and contact details.
 See `privacy.md`.
+
+### Field names
+
+Use the names in `FIELD_QUESTIONS` (`scripts/sf_rules.py`) where they fit. For a scheme-specific field, give
+the leaf an `"ask"` question, and use exactly the same name in every scheme and in the profile; a misspelled
+field stays unknown forever. `validate` warns about non-standard fields that have no `ask`. Common student
+extras: `seat_type`, `study_mode` (regular/distance/evening), `year_repeater`, `has_nsp_otr`,
+`board_percentile`, `hostel_resident`, `distance_km_from_college`.
+
+### Standard codes for `receiving_benefits`
+
+Use the scheme `id` of another record in the same file, or one of: `old_age_pension`,
+`widow_pension`, `disability_pension`, `state_scholarship`, `central_scholarship`, `farmer_income_support`,
+`housing_assistance`, `health_cover`, `food_grain_scheme`. Then a rule such as
+`{"field": "receiving_benefits", "op": "lacks", "value": "old_age_pension"}` expresses "not already receiving".
 
 ## Category taxonomy (extensible)
 

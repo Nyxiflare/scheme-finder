@@ -41,6 +41,7 @@ GOV_BAIT = ("gov", "sarkar", "sarkari", "yojana", "yojna", "scheme", "scholarshi
 
 STALE_DAYS = {"eligibility": 120, "documents": 120, "benefit": 120, "application": 60, "deadline": 30}
 OFFICIAL_LEVELS = {1, 2, 3, 4}
+PAGE_OLD_DAYS = 365  # a page whose own 'last updated' date is older than this is treated as stale
 
 
 def load_registry(path=REGISTRY_PATH):
@@ -66,6 +67,9 @@ def classify_url(url, country="IN", registry=None):
     """
     registry = registry if registry is not None else load_registry()
     reasons = []
+    if isinstance(url, str) and url.strip() and "://" not in url and not url.strip().lower().startswith(("javascript:", "mailto:", "data:")) \
+            and re.match(r"^[\w.-]+\.[a-z]{2,}(/|$)", url.strip(), re.I):
+        url = "https://" + url.strip()  # links in SMS/WhatsApp usually have no scheme
     p, host = _host(url)
     if not p or not host or p.scheme not in ("http", "https"):
         return {"url": url, "host": host, "kind": "invalid", "safe_to_submit": False,
@@ -145,9 +149,12 @@ def best_source(scheme, covers, today, country="IN", registry=None):
         lvl, c = effective_level(src, country, registry)
         checked = _parse_date(src.get("checked") or src.get("retrieved"))
         age = (today - checked).days if checked else None
+        published = _parse_date(src.get("published") or src.get("last_updated"))
+        old_page = bool(published and (today - published).days > PAGE_OLD_DAYS)
         cand = {"url": src.get("url"), "level": lvl, "declared_level": src.get("level"),
                 "checked": checked.isoformat() if checked else None, "age_days": age,
-                "stale": age is None or age > STALE_DAYS.get(covers, 120),
+                "published": published.isoformat() if published else None, "old_page": old_page,
+                "stale": age is None or age > STALE_DAYS.get(covers, 120) or old_page,
                 "kind": c["kind"], "title": src.get("title")}
         if best is None or (cand["level"], cand["stale"]) < (best["level"], best["stale"]):
             best = cand
@@ -177,6 +184,9 @@ def info_confidence(scheme, today, country="IN", registry=None):
         why.append("information-portal level for: " + ", ".join(mid))
     if stale:
         why.append("needs re-checking (old or undated): " + ", ".join(stale))
+    old = sorted({s["published"] for s in found.values() if s and s.get("old_page")})
+    if old:
+        why.append("official page itself last updated " + ", ".join(old))
     return {"level": level, "why": why, "sources": found}
 
 
@@ -192,10 +202,15 @@ DEADLINE_KINDS = {"application": "Application", "registration": "Registration",
 
 def deadline_status(deadline, today, scheme_permanent=False):
     """Plain-language deadline status. Never invents or trusts an unsourced date."""
-    kind = DEADLINE_KINDS.get(deadline.get("kind", "application"), deadline.get("kind", "Application").title())
+    raw_kind = deadline.get("kind", "application") or "application"
+    kind = DEADLINE_KINDS.get(raw_kind, raw_kind.replace("_", " ").title())
     date = _parse_date(deadline.get("date"))
     verified = _parse_date(deadline.get("verified_on"))
     src = deadline.get("source_url")
+    if deadline.get("kind", "application") is None:
+        if scheme_permanent:
+            return {"state": "UNVERIFIED", "text": "Scheme existence is verified, but current application availability is unverified."}
+        return {"state": "UNVERIFIED", "text": "No deadline could be verified."}
     if deadline.get("rolling") and src and verified:
         return {"state": "ROLLING", "text": f"{kind}: open all year according to the official source (checked {verified})."}
     if not date:

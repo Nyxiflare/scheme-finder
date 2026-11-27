@@ -29,6 +29,7 @@ them. It does the parts a list can't:
 | **Six languages** | English, Hindi, Tamil, Malayalam, Telugu and Kannada, with official terms kept as published |
 | **Privacy by design** | Never asks for Aadhaar, PAN, bank details, OTPs or uploads. The profile is passed inline and never saved, and the scripts refuse identity numbers |
 | **Deadlines you can trust** | Only verified dates go into the `.ics` calendar export. Application, registration, verification and renewal deadlines are kept separate |
+| **Tested on real cases** | Before release it was run end to end on official portals: a Karnataka BCom scholarship case and a Tamil Nadu widow pension case with a scam SMS. Every problem found is fixed and has a regression test |
 | **No backend** | Python standard library only, offline tests, works with any agent that can browse |
 
 ## How it works
@@ -55,7 +56,8 @@ python scripts/scheme_finder.py redact --text "my aadhaar is ..."
 python scripts/scheme_finder.py track add|doc|stage|note|list|ics ...
 ```
 
-Tests: `python -m unittest discover -s tests` runs 78 offline tests on synthetic data.
+Tests: `python -m unittest discover -s tests` runs 95 offline tests on synthetic data.
+On Windows, if your terminal can't print Indian scripts, run Python with `-X utf8`.
 
 ## Important
 

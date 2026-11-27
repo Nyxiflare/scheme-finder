@@ -4,7 +4,7 @@ description: Finds the government schemes, scholarships, pensions, subsidies, we
 license: MIT
 compatibility: Needs web search/browsing for live research (works with any browsing-capable agent). Scripts are Python 3.8+ standard library only and run offline.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: Nyxiflare
 ---
 
@@ -44,7 +44,14 @@ page itself. **Open the actual page**: never rely on a search snippet for a rule
 **3. Capture each scheme as a structured record** (`references/schema.md`): rules as a tree with
 `all` / `any` / `not` / `if`→`then`, exclusions, documents, deadlines (with `source_url` and
 `verified_on`), benefit, application URL and steps. Every fact gets its source URL and today's
-date. Unknown → leave it out; don't guess. Write them to `schemes.json` (no personal data in it).
+date, and the page's own "last updated" date as `published` if it shows one. When two official
+sources disagree, record both (`conflicting_rules`) instead of choosing. Unknown → leave it out; don't guess. Write them to `schemes.json` (no personal data in it).
+If two schemes can't be held together, record it in `mutually_exclusive_with`, because the report then tells
+the family to choose before applying. When rules load through JavaScript or an API behind the page, cite
+the page a person would open, and add the data URL as `fetched_from`. If your browsing tools fail, try
+another fetch method (for example `curl`); if nothing works, say so, and never fill gaps from memory.
+Profile facts follow the same rule: only infer what is logically certain (enrolled in year 2 → passed year
+1), and tell the user what you inferred.
 
 **4. Assess with the engine, not by feel.**
 
@@ -85,7 +92,8 @@ deadlines to a calendar file.
 
 When someone shares a message, call summary or link about a scheme, run
 `python scripts/scheme_finder.py scam --text "<message>"` and/or `link <url>`, then explain the
-red flags in plain words. Core warnings are in `references/scam-prevention.md`: no OTPs, no fees
+red flags in plain words, in the user's language. If the message names an amount, compare it with the
+verified amount on the official page. Core warnings are in `references/scam-prevention.md`: no OTPs, no fees
 to agents, no APKs, only `.gov.in`/`.nic.in` portals, report fraud at 1930 / cybercrime.gov.in.
 
 ## Output format

@@ -6,10 +6,10 @@
   python scripts/scheme_finder.py report    --profile profile.json --schemes schemes.json [--lang kn] [--out report.md]
   python scripts/scheme_finder.py assess    --profile ... --schemes ... [--json]
   python scripts/scheme_finder.py compare   --profile ... --schemes ... [--ids a,b]
-  python scripts/scheme_finder.py checklist --profile ... --schemes ... --id scheme-id
+  python scripts/scheme_finder.py checklist --profile ... --schemes ... --id scheme-id [--lang xx]
   python scripts/scheme_finder.py handoff   --profile ... --schemes ... [--lang ta]
   python scripts/scheme_finder.py questions --profile ... --schemes ...
-  python scripts/scheme_finder.py link URL [URL ...]
+  python scripts/scheme_finder.py link URL [URL ...]      (exit 0 official, 1 third-party, 2 suspicious/invalid)
   python scripts/scheme_finder.py scam --text "..."   (or --file msg.txt)
   python scripts/scheme_finder.py redact --text "..."
   python scripts/scheme_finder.py track add|stage|doc|note|list|ics ...
@@ -98,7 +98,44 @@ def validate_schemes(schemes, today=None):
                 warnings.append(f"{where}: application url {app} is {c['kind']}; it will be flagged as not verified")
         else:
             warnings.append(f"{where}: no official application url captured")
+        if not sc.get("documents"):
+            warnings.append(f"{where}: no documents captured; the checklist will say none could be verified")
+        if not any("documents" in (s.get("covers") or []) for s in sc.get("sources") or []):
+            warnings.append(f"{where}: no source 'covers' documents")
+        juris = sc.get("jurisdiction") or {}
+        if juris.get("level") in ("state", "district", "local") and not juris.get("state"):
+            warnings.append(f"{where}: a {juris.get('level')} scheme without jurisdiction.state; residence can't be checked")
+        if not sc.get("benefit"):
+            warnings.append(f"{where}: no benefit captured; the report will say it could not be verified")
+        known = set(R.FIELD_QUESTIONS) | {"confirmations", "documents_held", "goals", "receiving_benefits", "helper_mode", "language", "country"}
+        def _leaves(n):
+            if "field" in n:
+                yield n
+            for k in ("all", "any"):
+                for c in n.get(k, []):
+                    yield from _leaves(c)
+            for k in ("not", "if", "then"):
+                if k in n:
+                    yield from _leaves(n[k])
+        trees = [sc.get("eligibility")] + list(sc.get("exclusions") or []) + [c.get("eligibility") for c in sc.get("conflicting_rules") or []]
+        for tree in [x for x in trees if x]:
+            for lf in _leaves(tree):
+                if lf["field"] not in known and not lf.get("ask"):
+                    warnings.append(f"{where}: field '{lf['field']}' is not a standard field and has no 'ask'; add an 'ask' question (and use the same name everywhere)")
+        main_n = sum(1 for _ in _leaves(sc["eligibility"])) if sc.get("eligibility") else 0
+        for c in sc.get("conflicting_rules") or []:
+            if c.get("eligibility") and sum(1 for _ in _leaves(c["eligibility"])) < main_n:
+                warnings.append(f"{where}: a conflicting_rules version has fewer criteria than the main rules; copy the full tree and change only the disputed criterion")
+            try:
+                if c.get("eligibility"):
+                    R.validate_rule(c["eligibility"], "conflicting_rules")
+            except R.RuleError as e:
+                errors.append(f"{where}: {e}")
+            if not c.get("source"):
+                warnings.append(f"{where}: a conflicting rule has no source")
         for d in sc.get("documents") or []:
+            if not (d.get("issuer") or d.get("how")):
+                warnings.append(f"{where}: document '{d.get('name')}' has no issuer/how; the checklist can't say how to get it")
             if not d.get("source_url"):
                 warnings.append(f"{where}: document '{d.get('name')}' has no source_url; it will be marked unverified")
             if d.get("condition"):
@@ -222,7 +259,7 @@ def main(argv=None):
             print(f"{c['kind'].upper():<20} {u}")
             for r in c["reasons"]:
                 print("   -", r)
-            print("   safe to enter personal details:", "yes" if c["safe_to_submit"] else "NO")
+            print("   official government domain over https:", "yes (enter details only on its application or login page)" if c["safe_to_submit"] else "NO: do not enter personal details")
             worst = max(worst, {"official_government": 0, "official_registry": 0, "third_party": 1}.get(c["kind"], 2))
         return worst
     if a.cmd in ("scam", "redact"):

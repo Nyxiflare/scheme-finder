@@ -82,6 +82,14 @@ Then open the guidelines or notification PDF for exact rules.
   - BPL or income criteria
   - "not receiving another pension" exclusions
   - life certificate or annual verification
+- **Watch (more):**
+  - some states add a **"destitute"** condition (no income or support, asset limits, no earning son or
+    grandson above a set age). Use the definition only if an official page or order states it.
+    Otherwise list it in `unresolved` and say the taluk or revenue office decides.
+  - a ration card category (for example a priority household card) is **not automatically the same as
+    BPL status**. Record it as the user stated it, and ask the office whether it counts.
+  - widows aged 60+ are often directed to the old-age pension instead of the widow pension. Check whether
+    both can be received at once.
 - **Alternatives:** widow or disability pensions, if those apply; state welfare boards; health assistance funds
 
 ## Women

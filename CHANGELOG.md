@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.1.0 (2026-11-27)
+
+Fixes from two live end-to-end runs on official portals (a Karnataka scholarship case and a Tamil Nadu widow pension case).
+
+**Eligibility engine**
+- A "not yet" answer to something the person can still do (OTR number, bank account) stays a condition to meet. It no longer makes them ineligible.
+- Either/or rules are shown grouped ("One of these is enough"). A failed group gives one clear reason. "Why relevant" no longer claims an unknown branch is met.
+- State schemes check residence automatically.
+- `conflicting_rules`: when official versions disagree on the outcome, the result becomes `NEEDS_MORE_INFORMATION` with an "Official sources disagree" note.
+- `mutually_exclusive_with`: the report warns that two schemes can't be held together and asks the family to choose before applying.
+
+**Sources and ranking**
+- Sources can record the page's own `published` date. A page last updated more than a year ago counts as stale.
+- Ranking penalises a missing application link (−10), thin or unofficial information (−15) and source conflicts (−5).
+- The benefit line always shows the published amount.
+- An empty deadline list no longer prints a fake "Application:" prefix.
+
+**Scam checks and links**
+- Scam checks now catch unsolicited "approved" or "sanctioned" messages and fee words in Tamil, Malayalam, Telugu and Kannada.
+- They also advise comparing a claimed amount against the official amount.
+- `link` accepts bare SMS domains, and its wording now says "official domain" instead of "safe".
+
+**Languages and output**
+- Reports, checklists and hand-offs are now fully translated.
+- The hand-off shows the status code, deadlines as DD-MM-YYYY, the open questions and the "can't be held together" warnings.
+- `limitations` and `unresolved` are shown separately.
+
+**Validate and data**
+- Sensitive rules (`"sensitive": true`, plus caste and sub-category fields) are always offered as optional.
+- `validate` now warns about missing benefits, documents with no issuer, non-standard field names without an `ask`, and partial conflict versions.
+- Registry: added cra.tn.gov.in and nsap.dord.gov.in.
+- Docs: destitute and priority-ration-card cautions, label-splitting rules, JavaScript-loaded pages, inferring profile facts.
+- 95 tests.
+
 ## 1.0.0 (2026-11-27)
 
 First release.
