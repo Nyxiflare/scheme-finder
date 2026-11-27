@@ -1,0 +1,111 @@
+{
+  "_note": "SYNTHETIC TEST DATA. These schemes do not exist. Names, rules, amounts, dates and URLs are invented for tests only and must never appear in a real report.",
+  "schemes": [
+    {
+      "id": "syn-student-grant",
+      "name": "Synthetic Student Grant (TEST)",
+      "jurisdiction": {"level": "state", "state": "Karnataka", "country": "IN"},
+      "department": "Synthetic Department of Education (TEST)",
+      "categories": ["scholarships_education"],
+      "benefit": {"type": "monetary", "amount_text": "TEST amount per year", "frequency": "yearly", "source_url": "https://synthetic-scholarship.karnataka.gov.in/guidelines"},
+      "sources": [
+        {"url": "https://synthetic-scholarship.karnataka.gov.in/guidelines", "level": 1, "checked": "2026-11-20", "covers": ["eligibility", "documents", "deadline", "benefit", "application"]}
+      ],
+      "eligibility": {"all": [
+        {"field": "domicile_state", "op": "eq", "value": "Karnataka", "label": "Karnataka domicile"},
+        {"field": "income_annual", "op": "lt", "value": 250000, "label": "Family income below 2,50,000 a year (TEST)"},
+        {"field": "education_level", "op": "in", "value": ["ug", "pg"], "label": "Studying UG or PG"},
+        {"field": "marks_percent", "op": "gte", "value": 60, "label": "At least 60% in the last exam (TEST)"}
+      ]},
+      "exclusions": [
+        {"field": "receiving_benefits", "op": "has", "value": "state_scholarship", "label": "Already receives another state scholarship"}
+      ],
+      "documents": [
+        {"name": "Income certificate", "key": "income_certificate", "mandatory": true, "issuer": "Revenue department (Tahsildar) / state service portal", "source_url": "https://synthetic-scholarship.karnataka.gov.in/guidelines"},
+        {"name": "Caste certificate", "key": "caste_certificate", "mandatory": true, "condition": {"field": "category", "op": "in", "value": ["sc", "st", "obc"]}, "condition_text": "applying under a reserved category", "source_url": "https://synthetic-scholarship.karnataka.gov.in/guidelines"},
+        {"name": "Previous year marks card", "key": "marks_card", "mandatory": true, "alternatives": ["DigiLocker copy"], "source_url": "https://synthetic-scholarship.karnataka.gov.in/guidelines"},
+        {"name": "Bank passbook (Aadhaar-seeded account)", "key": "bank_passbook", "mandatory": true}
+      ],
+      "deadlines": [{"kind": "application", "date": "2026-12-31", "source_url": "https://synthetic-scholarship.karnataka.gov.in/guidelines", "verified_on": "2026-11-20"}],
+      "application": {"url": "https://synthetic-scholarship.karnataka.gov.in/apply", "mode": "online", "steps": ["Register on the portal", "Fill the form", "Upload documents", "Submit and print acknowledgement"]},
+      "alternatives": ["Synthetic Central Merit Scholarship (TEST)"]
+    },
+    {
+      "id": "syn-farmer-support",
+      "name": "Synthetic Farmer Income Support (TEST)",
+      "jurisdiction": {"level": "central", "country": "IN"},
+      "department": "Synthetic Ministry of Agriculture (TEST)",
+      "categories": ["farmer_assistance", "agriculture"],
+      "permanent": true,
+      "benefit": {"type": "monetary", "amount_text": "TEST instalments", "frequency": "per instalment", "source_url": "https://synthetic-farmer.gov.in/faq"},
+      "sources": [
+        {"url": "https://synthetic-farmer.gov.in/faq", "level": 2, "checked": "2026-11-01", "covers": ["eligibility", "documents", "application"]}
+      ],
+      "eligibility": {"all": [
+        {"field": "farmer", "op": "is_true", "label": "Holds or cultivates farmland"},
+        {"field": "land_hectares", "op": "lte", "value": 2, "label": "Up to 2 hectares (TEST)"}
+      ]},
+      "exclusions": [
+        {"field": "income_tax_payer", "op": "is_true", "label": "Family member paid income tax"},
+        {"field": "government_employee", "op": "is_true", "label": "Family member is a government employee"}
+      ],
+      "documents": [
+        {"name": "Land record", "key": "land_record", "mandatory": true, "source_url": "https://synthetic-farmer.gov.in/faq"},
+        {"name": "Bank passbook (Aadhaar-seeded account)", "key": "bank_passbook", "mandatory": true, "source_url": "https://synthetic-farmer.gov.in/faq"}
+      ],
+      "deadlines": [],
+      "application": {"url": "https://synthetic-farmer.gov.in/register", "steps": ["Register on the portal or at a common service centre"]}
+    },
+    {
+      "id": "syn-pension-blog",
+      "name": "Synthetic Old Age Pension (TEST, blog-only)",
+      "jurisdiction": {"level": "state", "state": "Karnataka", "country": "IN"},
+      "categories": ["pensions", "senior_citizen_support"],
+      "sources": [
+        {"url": "https://best-yojana-news.example.com/pension", "level": 6, "checked": "2026-11-25", "covers": ["eligibility", "documents"]}
+      ],
+      "eligibility": {"all": [
+        {"field": "age", "op": "gte", "value": 60, "label": "Aged 60 or more"},
+        {"any": [
+          {"field": "income_annual", "op": "lt", "value": 100000, "label": "Income below 1,00,000 (TEST)"},
+          {"field": "ration_card", "op": "in", "value": ["bpl", "aay"], "label": "Holds a BPL/AAY ration card"}
+        ]}
+      ]},
+      "documents": [{"name": "Age proof", "key": "age_proof", "mandatory": true}],
+      "application": {"url": "https://best-yojana-news.example.com/apply"}
+    },
+    {
+      "id": "syn-disability-skill",
+      "name": "Synthetic Disability Skill Grant (TEST)",
+      "jurisdiction": {"level": "central", "country": "IN"},
+      "categories": ["disability_assistance", "skill_development"],
+      "sources": [
+        {"url": "https://synthetic-skills.gov.in/scheme", "level": 2, "checked": "2026-11-15", "covers": ["eligibility", "documents", "application"]}
+      ],
+      "eligibility": {"all": [
+        {"field": "disability", "op": "is_true", "label": "Has a disability"},
+        {"field": "disability_percent", "op": "gte", "value": 40, "label": "Certified disability of 40% or more (TEST)"},
+        {"field": "enrolled_training", "op": "is_true", "label": "Enrols in an approved training course", "conditional": true}
+      ]},
+      "documents": [
+        {"name": "UDID card or disability certificate", "key": "disability_certificate", "mandatory": true, "source_url": "https://synthetic-skills.gov.in/scheme"}
+      ],
+      "deadlines": [{"kind": "application", "date": "2026-12-05", "source_url": "https://synthetic-skills.gov.in/scheme", "verified_on": "2026-11-15"}],
+      "application": {"url": "https://synthetic-skills.gov.in/apply"}
+    },
+    {
+      "id": "syn-housing-scam",
+      "name": "Synthetic Housing Help (TEST, bad link)",
+      "jurisdiction": {"level": "central", "country": "IN"},
+      "categories": ["housing"],
+      "sources": [
+        {"url": "https://synthetic-housing.gov.in/", "level": 2, "checked": "2026-06-01", "covers": ["eligibility"]}
+      ],
+      "eligibility": {"all": [
+        {"field": "owns_pucca_house", "op": "is_false", "label": "No pucca house owned by the family"}
+      ]},
+      "deadlines": [{"kind": "application", "date": "2027-01-15"}],
+      "application": {"url": "https://pmay-gov-apply.com/form"}
+    }
+  ]
+}

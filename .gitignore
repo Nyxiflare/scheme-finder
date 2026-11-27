@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+scheme-finder-data/
+*.ics
+schemes.json
+profile.json
+.env
